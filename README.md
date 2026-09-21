@@ -1,0 +1,105 @@
+# Health Auto Export for Home Assistant
+
+The Health Auto Export app on iOS pushes raw states named `hae.<automation name>_<metric>` to Home Assistant. This integration creates 40 sensors and keeps them in sync with those states. The sensors have a device, units, and restore their last value after a restart.
+
+## Install
+
+1. In HACS, add the custom repository `cedricziel/ha-health-auto-export` with category Integration.
+2. Download the integration and restart Home Assistant.
+3. Go to Settings, Devices & services, Add integration, and choose "Health Auto Export".
+
+## Setup
+
+Enter the name of the Home Assistant automation you configured in the Health Auto Export app. The default is `homeassistant`.
+
+The app lowercases this name and removes spaces, so enter it the same way, for example `myphone` for "My Phone". If you change the name in the app, remove the integration and add it again with the new name.
+
+## What you get
+
+One sensor per metric, named `sensor.hae_<metric>`, on a device called "HAE". The entity ID is `sensor.hae_` plus the metric key from the second column.
+
+### Sleep
+
+| Sensor | Metric key | Unit |
+| --- | --- | --- |
+| Sleep asleep | `sleep_analysis_asleep` | h |
+| Sleep awake | `sleep_analysis_awake` | h |
+| Sleep core | `sleep_analysis_core` | h |
+| Sleep deep | `sleep_analysis_deep` | h |
+| Sleep in bed | `sleep_analysis_inbed` | h |
+| Sleep REM | `sleep_analysis_rem` | h |
+| Sleep total | `sleep_analysis_totalsleep` | h |
+
+### Heart and breathing
+
+| Sensor | Metric key | Unit |
+| --- | --- | --- |
+| Heart rate average | `heart_rate_avg` | bpm |
+| Heart rate max | `heart_rate_max` | bpm |
+| Heart rate min | `heart_rate_min` | bpm |
+| Heart rate variability | `heart_rate_variability` | ms |
+| Resting heart rate | `resting_heart_rate` | bpm |
+| Walking heart rate average | `walking_heart_rate_average` | bpm |
+| Blood oxygen saturation | `blood_oxygen_saturation` | % |
+| Respiratory rate | `respiratory_rate` | breaths/min |
+
+### Activity
+
+| Sensor | Metric key | Unit |
+| --- | --- | --- |
+| Active energy | `active_energy` | kcal |
+| Basal energy burned | `basal_energy_burned` | kcal |
+| Exercise time | `apple_exercise_time` | min |
+| Stand hours | `apple_stand_hour` | count |
+| Stand time | `apple_stand_time` | min |
+| Step count | `step_count` | steps |
+| Flights climbed | `flights_climbed` | flights |
+| Physical effort | `physical_effort` | kcal/(kg·h) |
+| Time in daylight | `time_in_daylight` | min |
+| Cycling distance | `cycling_distance` | km |
+| Walking + running distance | `walking_running_distance` | km |
+
+### Walking
+
+| Sensor | Metric key | Unit |
+| --- | --- | --- |
+| Walking speed | `walking_speed` | km/h |
+| Walking step length | `walking_step_length` | cm |
+| Walking asymmetry | `walking_asymmetry_percentage` | % |
+| Walking double support | `walking_double_support_percentage` | % |
+| Stair speed up | `stair_speed_up` | m/s |
+| Stair speed down | `stair_speed_down` | m/s |
+| Six-minute walk distance | `six_minute_walking_test_distance` | m |
+
+### Body
+
+| Sensor | Metric key | Unit |
+| --- | --- | --- |
+| Weight | `weight_body_mass` | kg |
+| Lean body mass | `lean_body_mass` | kg |
+| Body fat percentage | `body_fat_percentage` | % |
+| Body mass index | `body_mass_index` | kg/m² |
+| Height | `height` | cm |
+
+### Audio
+
+| Sensor | Metric key | Unit |
+| --- | --- | --- |
+| Environmental audio exposure | `environmental_audio_exposure` | dB |
+| Headphone audio exposure | `headphone_audio_exposure` | dB |
+
+## Behaviour
+
+- A sensor keeps its last value when a push is missing, or when the pushed state is `unknown`, `unavailable`, or not a finite number.
+- The unit that Health Auto Export sends wins when it is valid. For metrics with a device class, the unit must be one Home Assistant accepts for that class. Otherwise the default unit from the tables above stays.
+- If Health Auto Export changes the unit of a metric without a device class (for example `bpm` to `count/min`), Home Assistant may raise a statistics units-changed repair for that sensor.
+- Each sensor has a `source_last_updated` attribute with the time the source `hae.*` state last changed.
+- The last value and unit are restored after a restart.
+
+## Development
+
+```bash
+uv venv --python 3.14 .venv
+uv pip install --python .venv/bin/python -r requirements_test.txt
+.venv/bin/pytest
+```
