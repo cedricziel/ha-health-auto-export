@@ -22,7 +22,7 @@ custom_components/health_auto_export/
   metrics.py         static metric table
   sensor.py          HaeSensor (RestoreSensor)
   manifest.json
-  strings.json, translations/en.json
+  translations/en.json
 hacs.json
 README.md
 tests/
@@ -30,7 +30,9 @@ tests/
 
 - Domain: `health_auto_export`. One config entry only.
 - Config flow field: `automation_name`, default `homeassistant`. Source entity IDs are `hae.<automation_name>_<metric>`.
-- One device, "Health Auto Export", holds all sensors. `unique_id` is `<entry_id>_<metric>`.
+- One device holds all sensors. HA prefixes the device name onto entity IDs, so the device is named `HAE` (model "Health Auto Export") to give `sensor.hae_<metric>`. `unique_id` is `<entry_id>_<metric>`.
+- Energy metrics (`active_energy`, `basal_energy_burned`) have no device class: HA's `energy` class only allows `total` state classes, not `measurement`. They use the unit `kcal`.
+- A source unit overrides the table default when it is valid for the device class, or for any class-less metric.
 
 ## Metric table
 
