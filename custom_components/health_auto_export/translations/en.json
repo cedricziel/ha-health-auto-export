@@ -1,0 +1,19 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Health Auto Export",
+        "description": "Health Auto Export pushes states named hae.<automation name>_<metric>. Enter the name of your Home Assistant automation in the app.",
+        "data": {
+          "automation_name": "Automation name"
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Enter the automation name used in Health Auto Export."
+    },
+    "abort": {
+      "single_instance_allowed": "Health Auto Export is already set up."
+    }
+  }
+}
