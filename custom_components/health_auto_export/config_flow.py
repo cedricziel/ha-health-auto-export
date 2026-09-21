@@ -4,8 +4,16 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.core import valid_entity_id
 
 from .const import CONF_AUTOMATION_NAME, DEFAULT_AUTOMATION_NAME, DOMAIN
+
+
+def _normalize(name: str) -> str | None:
+    normalized = "".join(name.lower().split())
+    if not valid_entity_id(f"hae.{normalized}_step_count"):
+        return None
+    return normalized
 
 
 class HaeConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -16,8 +24,8 @@ class HaeConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            name = "".join(user_input[CONF_AUTOMATION_NAME].lower().split())
-            if name:
+            name = _normalize(user_input[CONF_AUTOMATION_NAME])
+            if name is not None:
                 return self.async_create_entry(
                     title="Health Auto Export",
                     data={CONF_AUTOMATION_NAME: name},
