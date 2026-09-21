@@ -1,3 +1,4 @@
+import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import State
 from pytest_homeassistant_custom_component.common import (
@@ -96,23 +97,48 @@ async def test_invalid_source_unit_for_a_device_class_is_ignored(hass):
         hass,
         "hae.homeassistant_environmental_audio_exposure",
         "62",
-        {"unit_of_measurement": "dBASPL"},
+        {"unit_of_measurement": "parsecs"},
     )
     state = hass.states.get("sensor.hae_environmental_audio_exposure")
     assert float(state.state) == 62.0
-    assert state.attributes["unit_of_measurement"] == "dB"
+    assert state.attributes["unit_of_measurement"] == "dBA"
 
 
 async def test_source_unit_is_used_for_class_less_metrics(hass):
     await _setup(hass)
     await _push(
         hass,
-        "hae.homeassistant_heart_rate_avg",
-        "61",
-        {"unit_of_measurement": "count/min"},
+        "hae.homeassistant_flights_climbed",
+        "12",
+        {"unit_of_measurement": "floors"},
     )
-    state = hass.states.get("sensor.hae_heart_rate_avg")
-    assert state.attributes["unit_of_measurement"] == "count/min"
+    state = hass.states.get("sensor.hae_flights_climbed")
+    assert state.attributes["unit_of_measurement"] == "floors"
+
+
+@pytest.mark.parametrize(
+    ("key", "source_unit", "expected"),
+    [
+        ("sleep_analysis_deep", "hr", "h"),
+        ("sleep_analysis_deep", "hrs", "h"),
+        ("sleep_analysis_deep", "hours", "h"),
+        ("walking_speed", "km/hr", "km/h"),
+        ("environmental_audio_exposure", "dBASPL", "dBA"),
+        ("headphone_audio_exposure", "dBASPL", "dBA"),
+        ("heart_rate_avg", "count/min", "bpm"),
+    ],
+)
+async def test_known_source_unit_spellings_are_mapped(hass, key, source_unit, expected):
+    await _setup(hass)
+    await _push(
+        hass,
+        f"hae.homeassistant_{key}",
+        "5",
+        {"unit_of_measurement": source_unit},
+    )
+    state = hass.states.get(f"sensor.hae_{key}")
+    assert float(state.state) == 5.0
+    assert state.attributes["unit_of_measurement"] == expected
 
 
 async def test_last_value_and_unit_are_restored(hass):

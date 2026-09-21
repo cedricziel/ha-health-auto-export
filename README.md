@@ -85,14 +85,15 @@ One sensor per metric, named `sensor.hae_<metric>`, on a device called "HAE". Th
 
 | Sensor | Metric key | Unit |
 | --- | --- | --- |
-| Environmental audio exposure | `environmental_audio_exposure` | dB |
-| Headphone audio exposure | `headphone_audio_exposure` | dB |
+| Environmental audio exposure | `environmental_audio_exposure` | dBA |
+| Headphone audio exposure | `headphone_audio_exposure` | dBA |
 
 ## Behaviour
 
 - A sensor keeps its last value when a push is missing, or when the pushed state is `unknown`, `unavailable`, or not a finite number.
 - The unit that Health Auto Export sends wins when it is valid. For metrics with a device class, the unit must be one Home Assistant accepts for that class. Otherwise the default unit from the tables above stays.
-- If Health Auto Export changes the unit of a metric without a device class (for example `bpm` to `count/min`), Home Assistant may raise a statistics units-changed repair for that sensor.
+- Known Health Auto Export spellings are mapped to the unit in the tables above: `hr`, `hrs` and `hours` to `h`, `km/hr` to `km/h`, `dBASPL` to `dBA`, and `count/min` to `bpm`.
+- If Health Auto Export sends a different valid unit for a metric without a device class, that unit replaces the default, and Home Assistant may raise a statistics units-changed repair for that sensor.
 - Each sensor has a `source_last_updated` attribute with the time the source `hae.*` state last changed.
 - The last value and unit are restored after a restart.
 

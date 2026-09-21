@@ -20,6 +20,15 @@ _SPEED = SensorDeviceClass.SPEED
 _WEIGHT = SensorDeviceClass.WEIGHT
 _SOUND = SensorDeviceClass.SOUND_PRESSURE
 
+UNIT_ALIASES: dict[str, str] = {
+    "hr": "h",
+    "hrs": "h",
+    "hours": "h",
+    "km/hr": "km/h",
+    "dBASPL": "dBA",
+    "count/min": "bpm",
+}
+
 METRICS: tuple[HaeMetric, ...] = (
     HaeMetric("active_energy", "Active energy", "kcal", icon="mdi:fire"),
     HaeMetric("apple_exercise_time", "Exercise time", "min", _DURATION, "mdi:run"),
@@ -30,9 +39,9 @@ METRICS: tuple[HaeMetric, ...] = (
     HaeMetric("body_fat_percentage", "Body fat percentage", "%", icon="mdi:human"),
     HaeMetric("body_mass_index", "Body mass index", "kg/m²", icon="mdi:human"),
     HaeMetric("cycling_distance", "Cycling distance", "km", _DISTANCE, "mdi:bike"),
-    HaeMetric("environmental_audio_exposure", "Environmental audio exposure", "dB", _SOUND, "mdi:ear-hearing"),
+    HaeMetric("environmental_audio_exposure", "Environmental audio exposure", "dBA", _SOUND, "mdi:ear-hearing"),
     HaeMetric("flights_climbed", "Flights climbed", "flights", icon="mdi:stairs-up"),
-    HaeMetric("headphone_audio_exposure", "Headphone audio exposure", "dB", _SOUND, "mdi:headphones"),
+    HaeMetric("headphone_audio_exposure", "Headphone audio exposure", "dBA", _SOUND, "mdi:headphones"),
     HaeMetric("heart_rate_avg", "Heart rate average", "bpm", icon="mdi:heart-pulse"),
     HaeMetric("heart_rate_max", "Heart rate max", "bpm", icon="mdi:heart-pulse"),
     HaeMetric("heart_rate_min", "Heart rate min", "bpm", icon="mdi:heart-pulse"),

@@ -16,7 +16,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 
 from .const import CONF_AUTOMATION_NAME, DOMAIN
-from .metrics import METRICS, HaeMetric
+from .metrics import METRICS, UNIT_ALIASES, HaeMetric
 
 
 async def async_setup_entry(
@@ -92,6 +92,8 @@ class HaeSensor(RestoreSensor):
             "source_last_updated": state.last_updated.isoformat()
         }
         unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+        if isinstance(unit, str):
+            unit = UNIT_ALIASES.get(unit, unit)
         if self._unit_is_valid(unit):
             self._attr_native_unit_of_measurement = unit
         return True
