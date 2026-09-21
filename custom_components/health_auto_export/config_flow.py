@@ -16,6 +16,10 @@ def _normalize(name: str) -> str | None:
     return normalized
 
 
+def _schema(default: str) -> vol.Schema:
+    return vol.Schema({vol.Required(CONF_AUTOMATION_NAME, default=default): str})
+
+
 class HaeConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -34,12 +38,25 @@ class HaeConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        CONF_AUTOMATION_NAME, default=DEFAULT_AUTOMATION_NAME
-                    ): str
-                }
-            ),
+            data_schema=_schema(DEFAULT_AUTOMATION_NAME),
+            errors=errors,
+        )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            name = _normalize(user_input[CONF_AUTOMATION_NAME])
+            if name is not None:
+                return self.async_update_reload_and_abort(
+                    entry, data_updates={CONF_AUTOMATION_NAME: name}
+                )
+            errors[CONF_AUTOMATION_NAME] = "invalid_name"
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=_schema(entry.data[CONF_AUTOMATION_NAME]),
             errors=errors,
         )
