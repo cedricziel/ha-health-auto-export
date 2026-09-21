@@ -61,7 +61,7 @@ class HaeSensor(RestoreSensor):
         await super().async_added_to_hass()
         if (last := await self.async_get_last_sensor_data()) is not None:
             self._attr_native_value = last.native_value
-            if last.native_unit_of_measurement is not None:
+            if self._unit_is_valid(last.native_unit_of_measurement):
                 self._attr_native_unit_of_measurement = (
                     last.native_unit_of_measurement
                 )

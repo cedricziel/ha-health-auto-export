@@ -144,3 +144,47 @@ async def test_entry_unloads_cleanly(hass):
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+def _restore_deep(hass, unit, value=75):
+    mock_restore_cache_with_extra_data(
+        hass,
+        [
+            (
+                State("sensor.hae_sleep_analysis_deep", str(value)),
+                {"native_value": value, "native_unit_of_measurement": unit},
+            )
+        ],
+    )
+
+
+async def test_invalid_restored_unit_keeps_the_default_and_logs_no_error(hass, caplog):
+    _restore_deep(hass, "bogus")
+    await _setup(hass)
+    state = hass.states.get("sensor.hae_sleep_analysis_deep")
+    assert float(state.state) == 75.0
+    assert state.attributes["unit_of_measurement"] == "h"
+    assert "not a valid unit" not in caplog.text
+
+
+async def test_live_source_overrides_the_restored_value_and_unit(hass):
+    _restore_deep(hass, "min")
+    await _setup(hass)
+    await _push(
+        hass,
+        "hae.homeassistant_sleep_analysis_deep",
+        "90",
+        {"unit_of_measurement": "min"},
+    )
+    state = hass.states.get("sensor.hae_sleep_analysis_deep")
+    assert float(state.state) == 90.0
+    assert state.attributes["unit_of_measurement"] == "min"
+
+
+async def test_bad_source_state_keeps_the_restored_value(hass):
+    _restore_deep(hass, "min")
+    hass.states.async_set("hae.homeassistant_sleep_analysis_deep", "unavailable")
+    await _setup(hass)
+    state = hass.states.get("sensor.hae_sleep_analysis_deep")
+    assert float(state.state) == 75.0
+    assert state.attributes["unit_of_measurement"] == "min"
