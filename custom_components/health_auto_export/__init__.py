@@ -1,0 +1,1 @@
+"""Health Auto Export integration."""
