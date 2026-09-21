@@ -12,7 +12,9 @@ The Health Auto Export app on iOS pushes raw states named `hae.<automation name>
 
 Enter the name of the Home Assistant automation you configured in the Health Auto Export app. The default is `homeassistant`.
 
-The app lowercases this name and removes spaces, so enter it the same way, for example `myphone` for "My Phone". If you change the name in the app, remove the integration and add it again with the new name.
+The app lowercases this name and removes spaces, so enter it the same way, for example `myphone` for "My Phone". If you change the name in the app, open the integration's menu in Settings, Devices & services and choose Reconfigure. The sensors and their history are kept.
+
+Only one Health Auto Export automation per Home Assistant is supported, because the sensor entity IDs are fixed as `sensor.hae_<metric>`.
 
 ## What you get
 
@@ -97,6 +99,17 @@ One sensor per metric, named `sensor.hae_<metric>`, on a device called "HAE". Th
 - Each sensor has a `source_last_updated` attribute with the time the source `hae.*` state last changed.
 - The last value and unit are restored after a restart.
 
+## Recorder
+
+Home Assistant records the raw `hae.*` states as well as the `sensor.hae_*` sensors, so every value is stored twice. To record only the sensors, exclude the raw states in `configuration.yaml`:
+
+```yaml
+recorder:
+  exclude:
+    entity_globs:
+      - "hae.*"
+```
+
 ## Development
 
 ```bash
@@ -104,3 +117,7 @@ uv venv --python 3.14 .venv
 uv pip install --python .venv/bin/python -r requirements_test.txt
 .venv/bin/pytest
 ```
+
+## Repository checks
+
+The `Validate` workflow runs hassfest and the HACS action on every push and pull request. The HACS check fails until the GitHub repository has a description and topics, which is expected for a new repository.
