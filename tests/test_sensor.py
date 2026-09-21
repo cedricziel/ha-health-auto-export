@@ -1,0 +1,146 @@
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import State
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    mock_restore_cache_with_extra_data,
+)
+
+from custom_components.health_auto_export.const import CONF_AUTOMATION_NAME, DOMAIN
+from custom_components.health_auto_export.metrics import METRICS
+
+
+async def _setup(hass, name="homeassistant"):
+    entry = MockConfigEntry(domain=DOMAIN, data={CONF_AUTOMATION_NAME: name})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def _push(hass, entity_id, state, attributes=None):
+    hass.states.async_set(entity_id, state, attributes or {})
+    await hass.async_block_till_done()
+
+
+async def test_all_forty_sensors_are_created_with_hae_ids(hass):
+    await _setup(hass)
+    assert len(hass.states.async_entity_ids("sensor")) == 40
+    for metric in METRICS:
+        assert hass.states.get(f"sensor.hae_{metric.key}") is not None, metric.key
+
+
+async def test_sensor_starts_unknown_without_a_source(hass):
+    await _setup(hass)
+    assert hass.states.get("sensor.hae_step_count").state == "unknown"
+
+
+async def test_existing_source_state_is_picked_up_on_setup(hass):
+    hass.states.async_set("hae.homeassistant_step_count", "1234")
+    await _setup(hass)
+    assert float(hass.states.get("sensor.hae_step_count").state) == 1234.0
+
+
+async def test_source_changes_propagate(hass):
+    await _setup(hass)
+    await _push(hass, "hae.homeassistant_step_count", "100")
+    assert float(hass.states.get("sensor.hae_step_count").state) == 100.0
+    await _push(hass, "hae.homeassistant_step_count", "250")
+    assert float(hass.states.get("sensor.hae_step_count").state) == 250.0
+
+
+async def test_source_last_updated_is_exposed(hass):
+    await _setup(hass)
+    await _push(hass, "hae.homeassistant_step_count", "100")
+    attributes = hass.states.get("sensor.hae_step_count").attributes
+    assert "source_last_updated" in attributes
+
+
+async def test_bad_source_values_keep_the_last_good_value(hass):
+    await _setup(hass)
+    await _push(hass, "hae.homeassistant_step_count", "100")
+    for bad in ("unavailable", "unknown", "abc", "nan", "inf", ""):
+        await _push(hass, "hae.homeassistant_step_count", bad)
+        assert float(hass.states.get("sensor.hae_step_count").state) == 100.0, bad
+
+
+async def test_removed_source_keeps_the_last_good_value(hass):
+    await _setup(hass)
+    await _push(hass, "hae.homeassistant_step_count", "100")
+    hass.states.async_remove("hae.homeassistant_step_count")
+    await hass.async_block_till_done()
+    assert float(hass.states.get("sensor.hae_step_count").state) == 100.0
+
+
+async def test_valid_source_unit_overrides_the_default(hass):
+    await _setup(hass)
+    assert (
+        hass.states.get("sensor.hae_sleep_analysis_deep").attributes[
+            "unit_of_measurement"
+        ]
+        == "h"
+    )
+    await _push(
+        hass,
+        "hae.homeassistant_sleep_analysis_deep",
+        "90",
+        {"unit_of_measurement": "min"},
+    )
+    state = hass.states.get("sensor.hae_sleep_analysis_deep")
+    assert float(state.state) == 90.0
+    assert state.attributes["unit_of_measurement"] == "min"
+
+
+async def test_invalid_source_unit_for_a_device_class_is_ignored(hass):
+    await _setup(hass)
+    await _push(
+        hass,
+        "hae.homeassistant_environmental_audio_exposure",
+        "62",
+        {"unit_of_measurement": "dBASPL"},
+    )
+    state = hass.states.get("sensor.hae_environmental_audio_exposure")
+    assert float(state.state) == 62.0
+    assert state.attributes["unit_of_measurement"] == "dB"
+
+
+async def test_source_unit_is_used_for_class_less_metrics(hass):
+    await _setup(hass)
+    await _push(
+        hass,
+        "hae.homeassistant_heart_rate_avg",
+        "61",
+        {"unit_of_measurement": "count/min"},
+    )
+    state = hass.states.get("sensor.hae_heart_rate_avg")
+    assert state.attributes["unit_of_measurement"] == "count/min"
+
+
+async def test_last_value_and_unit_are_restored(hass):
+    mock_restore_cache_with_extra_data(
+        hass,
+        [
+            (
+                State("sensor.hae_sleep_analysis_deep", "75"),
+                {"native_value": 75, "native_unit_of_measurement": "min"},
+            )
+        ],
+    )
+    await _setup(hass)
+    state = hass.states.get("sensor.hae_sleep_analysis_deep")
+    assert float(state.state) == 75.0
+    assert state.attributes["unit_of_measurement"] == "min"
+
+
+async def test_custom_automation_name_selects_the_source(hass):
+    await _setup(hass, "mywatch")
+    await _push(hass, "hae.homeassistant_step_count", "1")
+    assert hass.states.get("sensor.hae_step_count").state == "unknown"
+    await _push(hass, "hae.mywatch_step_count", "42")
+    assert float(hass.states.get("sensor.hae_step_count").state) == 42.0
+
+
+async def test_entry_unloads_cleanly(hass):
+    entry = await _setup(hass)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.NOT_LOADED
