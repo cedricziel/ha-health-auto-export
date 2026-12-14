@@ -161,6 +161,16 @@ One sensor per metric, named `sensor.hae_<metric>`, on a device called "HAE". Th
 - The last value and unit are restored after a restart. On upgrade, restored respiratory rate and step count readings also use the corrected units. Home Assistant may flag a statistics unit change for these sensors.
 - After a valid push, the `source_last_updated` attribute shows when the source state or its attributes last changed.
 
+## Check export freshness
+
+In **Settings → Devices & services → Health Auto Export**, open the entry menu and select **Download diagnostics**.
+
+- `seconds_since_report` shows how long ago Home Assistant received each numeric source, including repeated values. Compare the age with your export schedule.
+- `missing` lists metrics with no current source state. A sensor stays `unknown` until it receives a value or restores one.
+- `invalid` lists sources with unavailable, unknown, nonnumeric or nonfinite values.
+
+The integration report omits readings and the automation name. Review the metric names and timing information before sharing the file.
+
 ## Recorder
 
 Home Assistant records the raw `hae.*` states as well as the `sensor.hae_*` sensors, so every value is stored twice. To record only the sensors, exclude the raw states in `configuration.yaml`:

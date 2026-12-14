@@ -243,3 +243,23 @@ async def test_corrected_units_apply_to_restored_readings(hass):
     for key, unit in [("respiratory_rate", "breaths/min"), ("step_count", "steps")]:
         state = hass.states.get(f"sensor.hae_{key}")
         assert state.attributes["unit_of_measurement"] == unit
+
+
+async def test_diagnostics_report_source_health_without_readings(hass, freezer):
+    from custom_components.health_auto_export.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    entry = await _setup(hass, "mywatch")
+    await _push(hass, "hae.mywatch_dietary_water", "98765")
+    await _push(hass, "hae.mywatch_protein", "nan")
+    await _push(hass, "hae.homeassistant_step_count", "1")
+    freezer.tick(120)
+    report = await async_get_config_entry_diagnostics(hass, entry)
+    assert list(report["seconds_since_report"]) == ["dietary_water"]
+    assert report["seconds_since_report"]["dietary_water"] == 120
+    assert report["invalid"] == ["protein"]
+    assert "step_count" in report["missing"]
+    assert len(report["missing"]) == 87
+    assert "98765" not in str(report)
+    assert "mywatch" not in str(report)
