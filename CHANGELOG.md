@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/cedricziel/ha-health-auto-export/compare/0.1.0...0.2.0) (2026-12-14)
+
+
+### Features
+
+* **sensor:** support 49 more metrics and report export freshness ([#9](https://github.com/cedricziel/ha-health-auto-export/issues/9)) ([2a245dd](https://github.com/cedricziel/ha-health-auto-export/commit/2a245ddc8fb1e5270037185584a72bed2d067b25))
+
 ## 0.1.0 (2026-12-14)
 
 
