@@ -1,7 +1,9 @@
 {
   "domain": "health_auto_export",
   "name": "Health Auto Export",
-  "codeowners": ["@cedricziel"],
+  "codeowners": [
+    "@cedricziel"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/cedricziel/ha-health-auto-export",
   "integration_type": "service",
