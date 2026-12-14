@@ -20,3 +20,4 @@ Home Assistant custom integration (HACS) that mirrors the raw `hae.<automation>_
 - Entity IDs are fixed as `sensor.hae_<metric>`; renaming a metric key breaks users' history and automations.
 - `manifest.json` `version` is bumped by release-please; don't edit it by hand.
 - Keep `requirements_test.txt` pinned to a `pytest-homeassistant-custom-component` that matches the `homeassistant` minimum in `hacs.json`.
+- `release-please-config.json` pins `release-as: 0.1.0` for the first release. Remove it once v0.1.0 is tagged, or every later release PR stays at 0.1.0.
