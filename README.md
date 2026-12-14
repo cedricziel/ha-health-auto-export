@@ -2,13 +2,21 @@
 
 The Health Auto Export app on iOS pushes raw states named `hae.<automation name>_<metric>` to Home Assistant. This integration creates 40 sensors and keeps them in sync with those states. The sensors have a device, units, and restore their last value after a restart.
 
+<!-- ha-marketplace:exclude-start -->
 ## Install
 
-1. In HACS, add the custom repository `cedricziel/ha-health-auto-export` with category Integration.
+1. Open the repository in the Marketplace of your Home Assistant. On versions before 2026.11, the same link opens HACS.
+
+   [![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=cedricziel&repository=ha-health-auto-export&category=integration)
+
 2. Download the integration and restart Home Assistant.
-3. Go to Settings, Devices & services, Add integration, and choose "Health Auto Export".
+<!-- ha-marketplace:exclude-end -->
 
 ## Setup
+
+Start the setup from Settings, Devices & services, Add integration, "Health Auto Export", or with this link:
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=health_auto_export)
 
 Enter the name of the Home Assistant automation you configured in the Health Auto Export app. The default is `homeassistant`.
 
@@ -110,6 +118,7 @@ recorder:
       - "hae.*"
 ```
 
+<!-- ha-marketplace:exclude-start -->
 ## Development
 
 ```bash
@@ -121,3 +130,4 @@ uv pip install --python .venv/bin/python -r requirements_test.txt
 ## Repository checks
 
 The `CI` workflow runs the tests, hassfest and the HACS action on every pull request and on pushes to `main`. Releases are cut by release-please from the commit history; it also bumps the version in `manifest.json`.
+<!-- ha-marketplace:exclude-end -->
