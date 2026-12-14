@@ -7,16 +7,28 @@ from homeassistant.components.sensor.const import DEVICE_CLASS_UNITS
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
-    STATE_UNAVAILABLE,
-    STATE_UNKNOWN,
 )
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.core import (
+    Event,
+    EventStateChangedData,
+    HomeAssistant,
+    State,
+    callback,
+)
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 
 from .const import CONF_AUTOMATION_NAME, DOMAIN
 from .metrics import METRICS, UNIT_ALIASES, HaeMetric
+
+
+def source_value(state: State) -> float | None:
+    try:
+        value = float(state.state)
+    except ValueError:
+        return None
+    return value if math.isfinite(value) else None
 
 
 async def async_setup_entry(
@@ -61,10 +73,7 @@ class HaeSensor(RestoreSensor):
         await super().async_added_to_hass()
         if (last := await self.async_get_last_sensor_data()) is not None:
             self._attr_native_value = last.native_value
-            if self._unit_is_valid(last.native_unit_of_measurement):
-                self._attr_native_unit_of_measurement = (
-                    last.native_unit_of_measurement
-                )
+            self._set_unit(last.native_unit_of_measurement)
         self._apply(self.hass.states.get(self._source_entity_id))
         self.async_on_remove(
             async_track_state_change_event(
@@ -78,29 +87,19 @@ class HaeSensor(RestoreSensor):
             self.async_write_ha_state()
 
     def _apply(self, state: State | None) -> bool:
-        if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
+        if state is None or (value := source_value(state)) is None:
             return False
-        try:
-            value = float(state.state)
-        except ValueError:
-            return False
-        if not math.isfinite(value):
-            return False
-
         self._attr_native_value = value
         self._attr_extra_state_attributes = {
             "source_last_updated": state.last_updated.isoformat()
         }
-        unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-        if isinstance(unit, str):
-            unit = UNIT_ALIASES.get(unit, unit)
-        if self._unit_is_valid(unit):
-            self._attr_native_unit_of_measurement = unit
+        self._set_unit(state.attributes.get(ATTR_UNIT_OF_MEASUREMENT))
         return True
 
-    def _unit_is_valid(self, unit: object) -> bool:
+    def _set_unit(self, unit: object) -> None:
         if not isinstance(unit, str) or not unit:
-            return False
-        if self._metric.device_class is None:
-            return True
-        return unit in DEVICE_CLASS_UNITS.get(self._metric.device_class, ())
+            return
+        unit = UNIT_ALIASES.get((self._metric.unit, unit), unit)
+        device_class = self._metric.device_class
+        if device_class is None or unit in DEVICE_CLASS_UNITS.get(device_class, ()):
+            self._attr_native_unit_of_measurement = unit

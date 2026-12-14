@@ -88,7 +88,7 @@ async def test_reconfigure_form_defaults_to_the_current_name(hass):
 async def test_reconfigure_switches_the_source_and_keeps_the_entities(hass):
     entry = await _setup_entry(hass)
     before = sorted(hass.states.async_entity_ids("sensor"))
-    assert len(before) == 40
+    assert len(before) == 89
 
     result = await _reconfigure(hass, entry)
     result = await hass.config_entries.flow.async_configure(

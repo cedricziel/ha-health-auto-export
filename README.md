@@ -1,6 +1,6 @@
 # Health Auto Export for Home Assistant
 
-The Health Auto Export app on iOS pushes raw states named `hae.<automation name>_<metric>` to Home Assistant. This integration creates 40 sensors and keeps them in sync with those states. The sensors have a device, units, and restore their last value after a restart.
+The Health Auto Export app on iOS pushes raw states named `hae.<automation name>_<metric>` to Home Assistant. This integration creates 89 sensors and keeps them in sync with those states. The sensors have a device, units, and restore their last value after a restart.
 
 <!-- ha-marketplace:exclude-start -->
 ## Install
@@ -39,6 +39,8 @@ One sensor per metric, named `sensor.hae_<metric>`, on a device called "HAE". Th
 | Sleep in bed | `sleep_analysis_inbed` | h |
 | Sleep REM | `sleep_analysis_rem` | h |
 | Sleep total | `sleep_analysis_totalsleep` | h |
+| Sleeping wrist temperature | `apple_sleeping_wrist_temperature` | °C |
+| Breathing disturbances | `breathing_disturbances` | count |
 
 ### Heart and breathing
 
@@ -68,6 +70,12 @@ One sensor per metric, named `sensor.hae_<metric>`, on a device called "HAE". Th
 | Time in daylight | `time_in_daylight` | min |
 | Cycling distance | `cycling_distance` | km |
 | Walking + running distance | `walking_running_distance` | km |
+| Move time | `apple_move_time` | min |
+| Push count | `push_count` | count |
+| Wheelchair distance | `wheelchair_distance` | km |
+| Swimming distance | `swimming_distance` | m |
+| Downhill snow sports distance | `distance_downhill_snow_sports` | km |
+| Swimming strokes | `swimming_stroke_count` | count |
 
 ### Walking
 
@@ -80,6 +88,7 @@ One sensor per metric, named `sensor.hae_<metric>`, on a device called "HAE". Th
 | Stair speed up | `stair_speed_up` | m/s |
 | Stair speed down | `stair_speed_down` | m/s |
 | Six-minute walk distance | `six_minute_walking_test_distance` | m |
+| Falls | `number_of_times_fallen` | count |
 
 ### Body
 
@@ -98,14 +107,59 @@ One sensor per metric, named `sensor.hae_<metric>`, on a device called "HAE". Th
 | Environmental audio exposure | `environmental_audio_exposure` | dBA |
 | Headphone audio exposure | `headphone_audio_exposure` | dBA |
 
+### Nutrition and hydration
+
+| Sensor | Metric key | Unit |
+| --- | --- | --- |
+| Alcohol consumption | `alcohol_consumption` | count |
+| Biotin | `biotin` | mcg |
+| Caffeine | `caffeine` | mg |
+| Calcium | `calcium` | mg |
+| Carbohydrates | `carbohydrates` | g |
+| Chloride | `chloride` | mg |
+| Cholesterol | `cholesterol` | mg |
+| Chromium | `chromium` | mcg |
+| Copper | `copper` | mg |
+| Dietary energy | `dietary_energy` | kJ |
+| Dietary sugar | `dietary_sugar` | g |
+| Fiber | `fiber` | g |
+| Folate | `folate` | mcg |
+| Iodine | `iodine` | mcg |
+| Iron | `iron` | mg |
+| Magnesium | `magnesium` | mg |
+| Manganese | `manganese` | mg |
+| Molybdenum | `molybdenum` | mcg |
+| Monounsaturated fat | `monounsaturated_fat` | g |
+| Niacin | `niacin` | mg |
+| Pantothenic acid | `pantothenic_acid` | mg |
+| Phosphorus | `phosphorus` | mg |
+| Polyunsaturated fat | `polyunsaturated_fat` | g |
+| Potassium | `potassium` | mg |
+| Protein | `protein` | g |
+| Riboflavin | `riboflavin` | mg |
+| Saturated fat | `saturated_fat` | g |
+| Selenium | `selenium` | mcg |
+| Sodium | `sodium` | mg |
+| Thiamin | `thiamin` | mg |
+| Total fat | `total_fat` | g |
+| Vitamin A | `vitamin_a` | mcg |
+| Vitamin B12 | `vitamin_b12` | mcg |
+| Vitamin B6 | `vitamin_b6` | mg |
+| Vitamin C | `vitamin_c` | mg |
+| Vitamin D | `vitamin_d` | mcg |
+| Vitamin E | `vitamin_e` | mg |
+| Vitamin K | `vitamin_k` | mcg |
+| Water intake | `dietary_water` | mL |
+| Zinc | `zinc` | mg |
+
 ## Behaviour
 
 - A sensor keeps its last value when a push is missing, or when the pushed state is `unknown`, `unavailable`, or not a finite number.
-- The unit that Health Auto Export sends wins when it is valid. For metrics with a device class, the unit must be one Home Assistant accepts for that class. Otherwise the default unit from the tables above stays.
-- Known Health Auto Export spellings are mapped to the unit in the tables above: `hr`, `hrs` and `hours` to `h`, `km/hr` to `km/h`, `dBASPL` to `dBA`, and `count/min` to `bpm`.
-- If Health Auto Export sends a different valid unit for a metric without a device class, that unit replaces the default, and Home Assistant may raise a statistics units-changed repair for that sensor.
-- Each sensor has a `source_last_updated` attribute with the time the source `hae.*` state last changed.
-- The last value and unit are restored after a restart.
+- A valid source unit overrides the default. If a device class rejects a unit, the sensor keeps its previous unit.
+- Heart rate uses `bpm` and respiratory rate uses `breaths/min` when the source reports `count/min`. Step count and flights climbed map `count` to `steps` and `flights`, respectively. Push count and breathing disturbances keep `count`.
+- Sensors normalize `hr`, `hrs` and `hours` to `h`, `km/hr` to `km/h`, `dBASPL` to `dBA`, `kcal/hr·kg` to `kcal/(kg·h)`, and `degC` and `degF` to `°C` and `°F`.
+- The last value and unit are restored after a restart. On upgrade, restored respiratory rate and step count readings also use the corrected units. Home Assistant may flag a statistics unit change for these sensors.
+- After a valid push, the `source_last_updated` attribute shows when the source state or its attributes last changed.
 
 ## Recorder
 

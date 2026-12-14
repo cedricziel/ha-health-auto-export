@@ -23,9 +23,9 @@ async def _push(hass, entity_id, state, attributes=None):
     await hass.async_block_till_done()
 
 
-async def test_all_forty_sensors_are_created_with_hae_ids(hass):
+async def test_all_sensors_are_created_with_hae_ids(hass):
     await _setup(hass)
-    assert len(hass.states.async_entity_ids("sensor")) == 40
+    assert len(hass.states.async_entity_ids("sensor")) == 89
     for metric in METRICS:
         assert hass.states.get(f"sensor.hae_{metric.key}") is not None, metric.key
 
@@ -122,9 +122,21 @@ async def test_source_unit_is_used_for_class_less_metrics(hass):
         ("sleep_analysis_deep", "hr", "h"),
         ("sleep_analysis_deep", "hrs", "h"),
         ("sleep_analysis_deep", "hours", "h"),
+        ("apple_move_time", "hr", "h"),
+        ("stair_speed_up", "km/hr", "km/h"),
         ("walking_speed", "km/hr", "km/h"),
         ("environmental_audio_exposure", "dBASPL", "dBA"),
         ("headphone_audio_exposure", "dBASPL", "dBA"),
+        ("respiratory_rate", "count/min", "breaths/min"),
+        ("step_count", "count", "steps"),
+        ("flights_climbed", "count", "flights"),
+        ("physical_effort", "kcal/hr·kg", "kcal/(kg·h)"),
+        ("swimming_stroke_count", "count", "count"),
+        ("dietary_energy", "kJ", "kJ"),
+        ("push_count", "count", "count"),
+        ("apple_sleeping_wrist_temperature", "degC", "°C"),
+        ("dietary_water", "mL", "mL"),
+        ("vitamin_b12", "mcg", "mcg"),
         ("heart_rate_avg", "count/min", "bpm"),
     ],
 )
@@ -214,3 +226,20 @@ async def test_bad_source_state_keeps_the_restored_value(hass):
     state = hass.states.get("sensor.hae_sleep_analysis_deep")
     assert float(state.state) == 75.0
     assert state.attributes["unit_of_measurement"] == "min"
+
+
+async def test_corrected_units_apply_to_restored_readings(hass):
+    mock_restore_cache_with_extra_data(
+        hass,
+        [
+            (
+                State(f"sensor.hae_{key}", "12"),
+                {"native_value": 12, "native_unit_of_measurement": unit},
+            )
+            for key, unit in [("respiratory_rate", "bpm"), ("step_count", "count")]
+        ],
+    )
+    await _setup(hass)
+    for key, unit in [("respiratory_rate", "breaths/min"), ("step_count", "steps")]:
+        state = hass.states.get(f"sensor.hae_{key}")
+        assert state.attributes["unit_of_measurement"] == unit
