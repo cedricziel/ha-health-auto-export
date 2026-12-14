@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Health Auto Export",
-        "description": "Health Auto Export pushes states named hae.<automation name>_<metric>. Enter the name of your Home Assistant automation in the app.",
+        "description": "Enter the name of the Home Assistant automation you set up in the Health Auto Export app. The app names its states after it, for example hae.homeassistant_heart_rate_avg.",
         "data": {
           "automation_name": "Automation name"
         }
       },
       "reconfigure": {
         "title": "Health Auto Export",
-        "description": "Health Auto Export pushes states named hae.<automation name>_<metric>. Enter the name of your Home Assistant automation in the app.",
+        "description": "Enter the name of the Home Assistant automation you set up in the Health Auto Export app. The app names its states after it, for example hae.homeassistant_heart_rate_avg.",
         "data": {
           "automation_name": "Automation name"
         }
