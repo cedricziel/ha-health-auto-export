@@ -120,4 +120,4 @@ uv pip install --python .venv/bin/python -r requirements_test.txt
 
 ## Repository checks
 
-The `Validate` workflow runs hassfest and the HACS action on every push and pull request. The HACS check fails until the GitHub repository has a description and topics, which is expected for a new repository.
+The `CI` workflow runs the tests, hassfest and the HACS action on every pull request and on pushes to `main`. Releases are cut by release-please from the commit history; it also bumps the version in `manifest.json`.
